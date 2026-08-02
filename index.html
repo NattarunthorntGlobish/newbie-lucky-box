@@ -317,8 +317,8 @@
   }
 
   // ⚠️ ตั้งค่า 2 ค่านี้ก่อนใช้งานจริง
-  const LIFF_ID = "YOUR_LIFF_ID_HERE";                 // จากแท็บ LIFF ใน LINE Developers Console
-  const SHEET_API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE"; // จากตอน Deploy Apps Script เป็น Web app
+  const LIFF_ID = "2010938395-ZwxdwUlS";                 // จากแท็บ LIFF ใน LINE Developers Console
+  const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyJQ_3skPm-J1u1KRCMGbn0Gv1-eAsqu39LP1JUWG-NZjcwztW1ShwZysdo6Ng-ceC7/exec"; // จากตอน Deploy Apps Script เป็น Web app
 
   let opened = false;
   let currentPrizeAmount = null;
@@ -358,7 +358,15 @@
     try {
       await liff.init({ liffId: LIFF_ID });
       const context = liff.getContext ? liff.getContext() : null;
-      currentUserId = context && context.userId ? context.userId : null;
+      // context.userId ไม่เสถียรเมื่อเปิดผ่านลิงก์การ์ดข้อความ ใช้ ID token (sub claim) แทน ซึ่งเชื่อถือได้กว่า
+      let idTokenUserId = null;
+      try {
+        const idToken = liff.getDecodedIDToken ? liff.getDecodedIDToken() : null;
+        idTokenUserId = idToken && idToken.sub ? idToken.sub : null;
+      } catch (idErr) {
+        console.error('getDecodedIDToken failed', idErr);
+      }
+      currentUserId = idTokenUserId || (context && context.userId) || null;
     } catch (err) {
       console.error('liff init failed', err);
     }
@@ -459,15 +467,33 @@
     burstConfetti();
   });
 
-  sendBtn.addEventListener('click', ()=>{
+  sendBtn.addEventListener('click', async ()=>{
     const text = `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!\nได้รับสิทธิ์แลกซื้อราคาพิเศษ ฿${currentPrizeAmount}\n⏳ ต้องใช้สิทธิ์ภายใน ${formatDeadlineText()} น. (24 ชม.)\n\nรบกวนแอดมินแจ้งรายละเอียด/วิธีใช้สิทธิ์นี้ให้หน่อยค่ะ 🙏`;
 
-    if (window.liff) {
-      liff.sendMessages([{ type: "text", text }])
-        .then(() => liff.closeWindow())
-        .catch((err) => console.error('sendMessages failed', err));
-    } else {
+    if (!window.liff) {
       alert('(โหมดทดสอบ นอก LINE)\n\n' + text);
+      return;
+    }
+
+    sendBtn.disabled = true;
+    const originalLabel = sendBtn.textContent;
+    sendBtn.textContent = 'กำลังส่ง...';
+
+    try {
+      // เช็คสิทธิ์ก่อนส่ง ถ้ายังไม่เคยอนุญาต ให้ระบบขอสิทธิ์ก่อน
+      if (liff.permission && liff.permission.query) {
+        const perm = await liff.permission.query('CHAT_MESSAGE.WRITE').catch(() => null);
+        if (perm && perm.state !== 'granted' && liff.permission.requestAll) {
+          await liff.permission.requestAll();
+        }
+      }
+      await liff.sendMessages([{ type: 'text', text }]);
+      liff.closeWindow();
+    } catch (err) {
+      console.error('sendMessages failed', err);
+      sendBtn.disabled = false;
+      sendBtn.textContent = originalLabel;
+      alert('ส่งข้อความเข้าแชทไม่สำเร็จ 🙏\nกรุณาปิดหน้านี้แล้วพิมพ์แจ้งแอดมินในแชทแทนได้เลยค่ะ\n\n(หากเกิดซ้ำ: ลองลบแล้วแอดเพื่อนใหม่อีกครั้ง เพื่อให้ระบบขอสิทธิ์ส่งข้อความใหม่)');
     }
   });
 
