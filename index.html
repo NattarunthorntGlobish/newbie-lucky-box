@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <title>เหมาเหมา English — Newbie Lucky Box</title>
+
+<!-- Open Graph tags: ทำให้ลิงก์นี้โชว์เป็นการ์ดพรีวิวสวยๆ เวลาวางในแชท LINE หรือแอปอื่นๆ -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎁 เปิดกล่อง Newbie Lucky Box">
+<meta property="og:description" content="แอดใหม่รับสิทธิ์ทันที! เปิดกล่องลุ้นราคาพิเศษ ฿299 หรือ ฿399 จากเหมาเหมา English">
+<meta property="og:image" content="https://nattarunthorntglobish.github.io/newbie-lucky-box/og-image.png">
+<meta property="og:url" content="https://nattarunthorntglobish.github.io/newbie-lucky-box/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -140,7 +148,23 @@
   .coupon::before{left:-11px;} .coupon::after{right:-11px;}
   .coupon .tag{
     display:inline-block; font-family:'Prompt', sans-serif; font-weight:600; font-size:12px;
-    color:#fff; background:var(--orange); padding:4px 12px; border-radius:999px; margin-bottom:14px;
+    color:#fff; background:var(--orange); padding:4px 12px; border-radius:999px; margin-top:12px;
+  }
+  .coupon .full-price{
+    font-family:'Prompt', sans-serif; font-weight:700; font-size:14px;
+    color:var(--orange); margin:2px 0 0;
+  }
+  .discount-badge{
+    display:inline-block;
+    font-family:'Prompt', sans-serif; font-weight:800; font-size:26px;
+    color:#fff; background:linear-gradient(135deg,#F0793C,#F0501C);
+    padding:8px 24px; border-radius:999px;
+    margin-bottom:10px;
+    box-shadow:0 8px 18px -6px rgba(240,80,28,0.55);
+  }
+  .discount-badge.grand{
+    background:linear-gradient(135deg,#241D4F,#3A3170);
+    font-size:22px;
   }
   .coupon .pricewrap{ display:flex; align-items:baseline; justify-content:center; gap:8px; }
   .coupon .price-label{ font-size:14px; color:rgba(36,29,79,0.55); }
@@ -279,16 +303,20 @@
 
   <div class="result" id="result">
     <div class="coupon">
-      <span class="tag" id="rarityTag">สิทธิ์แลกซื้อของคุณ</span>
-      <div class="pricewrap">
+      <div class="discount-badge" id="discountBadge">ลด 20%</div>
+
+      <div class="pricewrap" id="pricewrap">
         <span class="price-label">แลกซื้อในราคา</span>
       </div>
-      <div class="amount">฿<span id="amountValue">399</span></div>
-      <p class="desc" id="amountDesc">แลกซื้อสินค้า/คอร์สเรียนเหมาเหมา English ในราคาพิเศษ</p>
+      <div class="amount" id="amountWrap">฿<span id="amountValue">552</span></div>
+      <p class="desc" id="amountDesc">คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน</p>
+      <p class="full-price">จากราคาเต็ม ฿<span id="fullPriceValue">690</span></p>
+
+      <span class="tag" id="rarityTag">สิทธิ์ส่วนลดของคุณ</span>
 
       <div class="urgency">
         <span class="u-label">⏳ ใช้สิทธิ์ภายใน</span>
-        <span class="u-timer" id="timer">24:00:00</span>
+        <span class="u-timer" id="timer">02:00:00</span>
       </div>
 
       <div class="divider"></div>
@@ -299,12 +327,20 @@
 </div>
 
 <script>
+  // คอร์ส Speedy English (30 คลาส ระยะเวลา 1 เดือน) ราคาเต็ม 690 บาท — สุ่มส่วนลด 20/30/40/50%
+  const FULL_PRICE = 690;
   const prizes = [
-    { amount: 299, weight: 25, desc: "สุดคุ้ม! แลกซื้อสินค้า/คอร์สเรียนเหมาเหมา English ในราคาพิเศษสุด" },
-    { amount: 399, weight: 75, desc: "แลกซื้อสินค้า/คอร์สเรียนเหมาเหมา English ในราคาพิเศษ" },
+    { type: "discount", amount: 552, discount: 20, weight: 35,
+      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
+    { type: "discount", amount: 483, discount: 30, weight: 35,
+      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
+    { type: "discount", amount: 414, discount: 40, weight: 20,
+      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
+    { type: "discount", amount: 345, discount: 50, weight: 10,
+      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
   ];
 
-  const DEADLINE_HOURS = 24;
+  const DEADLINE_HOURS = 2;
 
   function pickPrize(){
     const total = prizes.reduce((s,p)=>s+p.weight,0);
@@ -316,12 +352,18 @@
     return prizes[0];
   }
 
+  // รหัสอ้างอิงที่ใช้บันทึกลง Google Sheet (คอลัมน์ "ราคาที่ได้") — ใช้ได้ทั้งของลด % และของแพ็กเกจ
+  function prizeCode(p){ return p.type === 'package' ? p.id : String(p.amount); }
+  function findPrizeByCode(code){
+    return prizes.find(p => prizeCode(p) === String(code));
+  }
+
   // ⚠️ ตั้งค่า 2 ค่านี้ก่อนใช้งานจริง
   const LIFF_ID = "2010938395-ZwxdwUlS";                 // จากแท็บ LIFF ใน LINE Developers Console
   const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxpskuCdFB5YxV6Ep-m9m7ss98BoLAH_bceOq3WPH4Pf2LwTqjr7X2CDzMZfjhZLsQZ/exec"; // จากตอน Deploy Apps Script เป็น Web app
 
   let opened = false;
-  let currentPrizeAmount = null;
+  let currentPrize = null;
   let currentUserId = null;
   let deadline = null;
   let timerInterval = null;
@@ -434,30 +476,47 @@
     hintEl.textContent = '';
 
     const localPick = pickPrize();
-    let finalAmount = localPick.amount;
+    let finalCode = prizeCode(localPick);
 
     if (currentUserId) {
       try {
-        const res = await fetch(`${SHEET_API_URL}?action=record&userId=${encodeURIComponent(currentUserId)}&amount=${localPick.amount}`);
+        const res = await fetch(`${SHEET_API_URL}?action=record&userId=${encodeURIComponent(currentUserId)}&amount=${encodeURIComponent(finalCode)}`);
         const data = await res.json();
         // ถ้าเคยมีบันทึกอยู่ก่อนแล้ว (เช่นกดซ้ำเร็วๆ) ใช้ค่าที่บันทึกไว้จริงจากชีทแทน
-        if (data && data.amount) finalAmount = data.amount;
+        if (data && data.amount) finalCode = data.amount;
       } catch (err) {
         console.error('record failed', err);
       }
     }
 
-    const prize = prizes.find(p => String(p.amount) === String(finalAmount)) || localPick;
-    currentPrizeAmount = prize.amount;
+    const prize = findPrizeByCode(finalCode) || localPick;
+    currentPrize = prize;
 
     const amountValueEl = document.getElementById('amountValue');
-    amountValueEl.textContent = prize.amount;
-    amountValueEl.parentElement.classList.remove('pop');
-    void amountValueEl.parentElement.offsetWidth; // restart animation
-    amountValueEl.parentElement.classList.add('pop');
+    const amountWrapEl = document.getElementById('amountWrap');
+    const pricewrapEl = document.getElementById('pricewrap');
+    const badgeEl = document.getElementById('discountBadge');
+
+    if (prize.type === 'package') {
+      // ของรางวัลใหญ่ ไม่ใช่ตัวเลขราคา โชว์เป็นข้อความแทน
+      badgeEl.textContent = '🏆 รางวัลใหญ่สุด';
+      badgeEl.classList.add('grand');
+      pricewrapEl.style.display = 'none';
+      amountWrapEl.innerHTML = `${prize.title}<br><span style="font-size:22px;">${prize.subtitle}</span>`;
+    } else {
+      badgeEl.textContent = `ลด ${prize.discount}%`;
+      badgeEl.classList.remove('grand');
+      pricewrapEl.style.display = '';
+      amountWrapEl.innerHTML = `฿<span id="amountValue">${prize.amount}</span>`;
+    }
+    amountWrapEl.classList.remove('pop');
+    void amountWrapEl.offsetWidth; // restart animation
+    amountWrapEl.classList.add('pop');
 
     document.getElementById('amountDesc').textContent = prize.desc;
-    document.getElementById('rarityTag').textContent = prize.amount <= 299 ? 'สุดคุ้ม! ราคาพิเศษสุด' : 'สิทธิ์แลกซื้อของคุณ';
+    document.getElementById('rarityTag').textContent =
+      prize.type === 'package' ? 'สุดยอด! รางวัลใหญ่ที่สุด'
+      : (prize.discount >= 50 ? 'สุดคุ้ม! ราคาพิเศษสุด' : 'สิทธิ์ส่วนลดของคุณ');
 
     deadline = new Date(Date.now() + DEADLINE_HOURS*3600000);
     tickTimer();
@@ -468,7 +527,9 @@
   });
 
   sendBtn.addEventListener('click', async ()=>{
-    const text = `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!\nได้รับสิทธิ์แลกซื้อราคาพิเศษ ฿${currentPrizeAmount}\n⏳ ต้องใช้สิทธิ์ภายใน ${formatDeadlineText()} น. (24 ชม.)\n\nรบกวนแอดมินแจ้งรายละเอียด/วิธีใช้สิทธิ์นี้ให้หน่อยค่ะ 🙏`;
+    const p = currentPrize;
+    const prizeLine = `ได้รับส่วนลด ${p ? p.discount : ''}% คอร์ส Speedy English (30 คลาส ระยะเวลา 1 เดือน) จากราคาเต็ม ฿${FULL_PRICE} เหลือ ฿${p ? p.amount : ''}`;
+    const text = `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!\n${prizeLine}\n⏳ ต้องใช้สิทธิ์ภายใน ${formatDeadlineText()} น. (${DEADLINE_HOURS} ชม.)\n\nรบกวนแอดมินแจ้งรายละเอียด/วิธีใช้สิทธิ์นี้ให้หน่อยค่ะ 🙏`;
 
     if (!window.liff) {
       alert('(โหมดทดสอบ นอก LINE)\n\n' + text);
