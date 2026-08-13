@@ -265,7 +265,7 @@
 
   <div class="eyebrow"><span class="dot"></span>NEWBIE LUCKY BOX 🎁</div>
 
-  <h1 id="headline">แอดใหม่รับเลย<br>เปิด <span>1 กล่อง</span> ลุ้นราคาพิเศษ</h1>
+  <h1 id="headline">ฉลองผู้เรียนครบ 10,000 คน<br>เปิด <span>1 กล่อง</span> ลุ้นราคาพิเศษ</h1>
   <p class="sub" id="subtext">แตะกล่องที่ชอบได้เลย เปิดได้ครั้งเดียวนะ</p>
 
   <div class="boxes" id="boxes">
@@ -303,14 +303,14 @@
 
   <div class="result" id="result">
     <div class="coupon">
-      <div class="discount-badge" id="discountBadge">ลด 20%</div>
+      <div class="discount-badge" id="discountBadge">ลด 49%</div>
 
       <div class="pricewrap" id="pricewrap">
         <span class="price-label">แลกซื้อในราคา</span>
       </div>
-      <div class="amount" id="amountWrap">฿<span id="amountValue">552</span></div>
-      <p class="desc" id="amountDesc">คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน</p>
-      <p class="full-price">จากราคาเต็ม ฿<span id="fullPriceValue">690</span></p>
+      <div class="amount" id="amountWrap">฿<span id="amountValue">359</span></div>
+      <p class="desc" id="amountDesc">คลาสตัวต่อตัว Freestyle Talking (โค้ชฟิลิปินส์) 3 คลาส<br>คลาสละ 25 นาที</p>
+      <p class="full-price">จากราคาเต็ม ฿<span id="fullPriceValue">699</span></p>
 
       <span class="tag" id="rarityTag">สิทธิ์ส่วนลดของคุณ</span>
 
@@ -327,17 +327,14 @@
 </div>
 
 <script>
-  // คอร์ส Speedy English (30 คลาส ระยะเวลา 1 เดือน) ราคาเต็ม 690 บาท — สุ่มส่วนลด 20/30/40/50%
-  const FULL_PRICE = 690;
+  // รางวัลใหม่: คลาสตัวต่อตัว (ราคาเต็มต่างกันตามคอร์ส จึงเก็บ fullPrice แยกในแต่ละรางวัล)
   const prizes = [
-    { type: "discount", amount: 552, discount: 20, weight: 35,
-      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
-    { type: "discount", amount: 483, discount: 30, weight: 35,
-      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
-    { type: "discount", amount: 414, discount: 40, weight: 20,
-      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
-    { type: "discount", amount: 345, discount: 50, weight: 10,
-      desc: "คอร์สเรียน Speedy English 30 คลาส ระยะเวลา 1 เดือน" },
+    { type: "discount", amount: 359, discount: 49, fullPrice: 699, classes: 3, minutes: 25, weight: 50,
+      courseName: "Freestyle Talking (โค้ชฟิลิปินส์)", label: "คลาส Freestyle Talking (โค้ชฟิลิปินส์)",
+      desc: "คลาสตัวต่อตัว Freestyle Talking (โค้ชฟิลิปินส์) 3 คลาส<br>คลาสละ 25 นาที" },
+    { type: "discount", amount: 313, discount: 48, fullPrice: 600, classes: 3, minutes: 55, weight: 50,
+      courseName: "Discussion Class", label: "Discussion Class",
+      desc: "Discussion Class 3 คลาส<br>คลาสละ 55 นาที" },
   ];
 
   const DEADLINE_HOURS = 2;
@@ -497,26 +494,18 @@
     const pricewrapEl = document.getElementById('pricewrap');
     const badgeEl = document.getElementById('discountBadge');
 
-    if (prize.type === 'package') {
-      // ของรางวัลใหญ่ ไม่ใช่ตัวเลขราคา โชว์เป็นข้อความแทน
-      badgeEl.textContent = '🏆 รางวัลใหญ่สุด';
-      badgeEl.classList.add('grand');
-      pricewrapEl.style.display = 'none';
-      amountWrapEl.innerHTML = `${prize.title}<br><span style="font-size:22px;">${prize.subtitle}</span>`;
-    } else {
-      badgeEl.textContent = `ลด ${prize.discount}%`;
-      badgeEl.classList.remove('grand');
-      pricewrapEl.style.display = '';
-      amountWrapEl.innerHTML = `฿<span id="amountValue">${prize.amount}</span>`;
-    }
+    badgeEl.textContent = `ลด ${prize.discount}%`;
+    badgeEl.classList.remove('grand');
+    pricewrapEl.style.display = '';
+    amountWrapEl.innerHTML = `฿<span id="amountValue">${prize.amount}</span>`;
+    document.getElementById('fullPriceValue').textContent = prize.fullPrice;
+
     amountWrapEl.classList.remove('pop');
     void amountWrapEl.offsetWidth; // restart animation
     amountWrapEl.classList.add('pop');
 
-    document.getElementById('amountDesc').textContent = prize.desc;
-    document.getElementById('rarityTag').textContent =
-      prize.type === 'package' ? 'สุดยอด! รางวัลใหญ่ที่สุด'
-      : (prize.discount >= 50 ? 'สุดคุ้ม! ราคาพิเศษสุด' : 'สิทธิ์ส่วนลดของคุณ');
+    document.getElementById('amountDesc').innerHTML = prize.desc;
+    document.getElementById('rarityTag').textContent = 'สุดคุ้ม! ราคาพิเศษสุด';
 
     deadline = new Date(Date.now() + DEADLINE_HOURS*3600000);
     tickTimer();
@@ -528,8 +517,9 @@
 
   sendBtn.addEventListener('click', async ()=>{
     const p = currentPrize;
-    const prizeLine = `ได้รับส่วนลด ${p ? p.discount : ''}% คอร์ส Speedy English (30 คลาส ระยะเวลา 1 เดือน) จากราคาเต็ม ฿${FULL_PRICE} เหลือ ฿${p ? p.amount : ''}`;
-    const text = `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!\n${prizeLine}\n⏳ ต้องใช้สิทธิ์ภายใน ${formatDeadlineText()} น. (${DEADLINE_HOURS} ชม.)\n\nรบกวนแอดมินแจ้งรายละเอียด/วิธีใช้สิทธิ์นี้ให้หน่อยค่ะ 🙏`;
+    const text = p
+      ? `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!\n\nได้รับสิทธิ์ซื้อ${p.label}\nราคา ${p.amount} บาท\n${p.classes} คลาส คลาสละ ${p.minutes} นาที\n\n⏳ ใช้สิทธิ์ภายใน ${formatDeadlineText()} น. (${DEADLINE_HOURS} ชม.)`
+      : `🎁 เปิด NEWBIE LUCKY BOX สำเร็จ!`;
 
     if (!window.liff) {
       alert('(โหมดทดสอบ นอก LINE)\n\n' + text);
